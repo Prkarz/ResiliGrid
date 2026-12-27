@@ -1,0 +1,8 @@
+battery_kwh,cut_days,outage_hours_baseline,outage_hours_resiligrid,outage_reduction_pct,unserved_mwh_baseline,unserved_mwh_resiligrid,shifted_mwh,evening_peak_baseline_kw,evening_peak_resiligrid_kw
+100,144,372.0,173.0,53.49,93.0,73.0,6.96,250,220
+150,144,372.0,77.5,79.17,93.0,68.37,6.96,250,220
+200,144,372.0,43.8,88.24,93.0,66.19,6.96,250,220
+250,144,372.0,22.5,93.95,93.0,64.96,6.96,250,220
+300,144,372.0,13.0,96.51,93.0,64.5,6.96,250,220
+400,144,372.0,4.5,98.79,93.0,63.95,6.96,250,220
+500,144,372.0,0.8,99.8,93.0,63.76,6.96,250,220

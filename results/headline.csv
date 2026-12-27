@@ -1,0 +1,2 @@
+cut_days,outage_hours_baseline,outage_hours_resiligrid,outage_reduction_pct,unserved_mwh_baseline,unserved_mwh_resiligrid,shifted_mwh,evening_peak_baseline_kw,evening_peak_resiligrid_kw
+144,372.0,43.8,88.24,93.0,66.19,6.96,250,220
