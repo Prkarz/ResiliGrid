@@ -9,8 +9,9 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from messages import CREDIT_MESSAGE, alert_text
+from messages import CREDIT_MESSAGE, LANGUAGES, alert_text
 from sim import run_year_full, simulate_evening
+from twin import V_MAX, V_MIN, benchmark, feeder_scenarios
 
 RESULTS = Path(__file__).parent / "results"
 BATTERY_KW = 100
@@ -29,6 +30,11 @@ DECK = {
 @st.cache_data
 def year_results(**settings):
     return run_year_full(**settings)
+
+
+@st.cache_data
+def speed_test():
+    return benchmark()
 
 
 @st.cache_data
@@ -160,6 +166,50 @@ with st.expander("See the numbers behind these charts"):
     left.dataframe(ess[["essential_kw"] + columns], hide_index=True)
     right.dataframe(bat[["battery_kwh"] + columns], hide_index=True)
 
+# --- 5b. Feeder check --------------------------------------------------------
+st.header("Is the plan safe for the wires?")
+st.write("A small model of the low-voltage feeder behind the transformer checks "
+         "that each plan keeps voltages inside 0.95 to 1.05 p.u. and stays within "
+         "the transformer and battery ratings.")
+rows, profiles = feeder_scenarios(
+    demand_kw=year["evening_peak_baseline_kw"],
+    shifted_demand_kw=year["evening_peak_resiligrid_kw"],
+    essential_kw=essential,
+    battery_kw=BATTERY_KW,
+)
+st.dataframe(pd.DataFrame(rows).set_index("Scenario"))
+profile = pd.DataFrame(profiles)
+profile.index.name = "Bus (0 = transformer)"
+profile["Lower limit 0.95"] = V_MIN
+profile["Upper limit 1.05"] = V_MAX
+st.line_chart(profile.reset_index(), x="Bus (0 = transformer)",
+              y_label="Voltage (p.u.)")
+st.caption("Illustrative feeder: one of 4 equal outgoing feeders, 10 buses over "
+           "300 m. Cable data and the even load spread are assumptions to be "
+           "confirmed by the electrical teammate. The deck's physics-informed "
+           "graph neural network (PI-GNN) is the next sprint; this exact "
+           "backward/forward-sweep check is what it would be compared against.")
+
+with st.expander("Speed test: exact solver vs fast check"):
+    st.write("Two solvers on 2,000 random evenings (some with rooftop solar): "
+             "the exact AC solver, and a fast linearised check that handles "
+             "all of them in one step. Anything the fast check flags as close "
+             "to a limit is re-checked with the exact solver.")
+    if st.button("Run speed test"):
+        r = speed_test()
+        a, b, c = st.columns(3)
+        a.metric("Exact solver", f"{r['exact_ms_per_scenario']:.3f} ms each")
+        b.metric("Fast check", f"{r['fast_ms_per_scenario']:.4f} ms each")
+        c.metric("Speed-up", f"{r['speedup']:.0f}x")
+        a, b, c = st.columns(3)
+        a.metric("Largest voltage error", f"{r['max_voltage_error_pu']:.4f} p.u.")
+        b.metric("Flagged for exact re-check",
+                 f"{r['flagged_for_exact_recheck']} of {r['scenarios']}")
+        c.metric("Violations missed", r["violations_missed_by_screen"])
+        st.caption(f"Screen plus re-check is {r['hybrid_speedup']:.1f}x faster than "
+                   "using the exact solver on everything. Times are measured on "
+                   "this computer, in Python, and will differ on another machine.")
+
 # --- 6. Message mock --------------------------------------------------------
 st.header("What residents receive")
 st.caption("Mock text for SMS, or read aloud on an IVR call. Nothing is actually sent.")
@@ -167,8 +217,9 @@ if offline:
     st.info("The day-ahead alert needs the cloud forecast, so it is paused while "
             "the cloud is disconnected.")
 else:
+    language = st.selectbox("Language", LANGUAGES)
     st.markdown("**Preview message**")
-    st.success(alert_text(cut), icon="💬")
+    st.success(alert_text(cut, language), icon="💬")
     if served_hours < cut:
         st.warning("With these settings the battery cannot carry the essential load "
                    "for the whole cut, so 'lights and fans stay on' would not hold.")
