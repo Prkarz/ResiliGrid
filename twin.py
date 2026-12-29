@@ -88,6 +88,26 @@ def solve_fast(p_kw, q_kvar):
     return np.hstack([np.ones((v.shape[0], 1)), v])
 
 
+def feeder_losses_kw(total_kw, share=FEEDER_SHARE):
+    """Copper (I^2 R) losses in the low-voltage feeders, in kW, for a total
+    transformer load. Uses the exact solution of the modelled feeder and
+    scales it to all N_FEEDERS equal feeders."""
+    p, q = spread(total_kw, share)
+    s = (p + 1j * q) / S_BASE_KVA
+    z = R_PU + 1j * X_PU
+    v = np.ones(N_BUSES, dtype=complex)
+    for _ in range(100):
+        i_branch = np.cumsum(np.conj(s / v)[::-1])[::-1]
+        v_new = 1.0 - np.cumsum(z * i_branch)
+        done = np.max(np.abs(v_new - v)) < 1e-10
+        v = v_new
+        if done:
+            break
+    i_branch = np.cumsum(np.conj(s / v)[::-1])[::-1]
+    loss_pu = np.sum(R_PU * np.abs(i_branch) ** 2)
+    return float(loss_pu * S_BASE_KVA * (1.0 / share))
+
+
 def transformer_loading_pct(total_kw):
     """Transformer loading (% of 250 kVA) for a total load in kW."""
     return 100.0 * (total_kw / POWER_FACTOR) / S_BASE_KVA
@@ -129,6 +149,7 @@ def feeder_scenarios(demand_kw=250.0, shifted_demand_kw=220.0,
             "Lowest voltage (p.u.)": round(vmin, 3),
             "Voltage in 0.95-1.05?": "yes" if vmin >= V_MIN else "NO",
             "Loading": f"{loading:.0f}% of {limit_text}",
+            "Feeder losses (kW)": round(feeder_losses_kw(load), 2),
             "Within limits?": "yes" if ok else "NO",
         })
         profiles[name] = v

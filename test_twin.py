@@ -2,8 +2,8 @@
 import numpy as np
 
 from messages import alert_text
-from twin import (V_MAX, V_MIN, benchmark, feeder_scenarios, solve_exact,
-                  solve_fast, spread, transformer_loading_pct)
+from twin import (V_MAX, V_MIN, benchmark, feeder_losses_kw, feeder_scenarios,
+                  solve_exact, solve_fast, spread, transformer_loading_pct)
 
 
 def test_no_load_means_nominal_voltage():
@@ -42,6 +42,11 @@ def test_essential_tier_is_safe_and_full_load_on_battery_is_not():
 
 def test_screen_misses_nothing():
     assert benchmark(n=500)["violations_missed_by_screen"] == 0
+
+
+def test_lower_load_means_lower_losses():
+    assert feeder_losses_kw(0) == 0
+    assert feeder_losses_kw(220) < feeder_losses_kw(250)
 
 
 def test_messages():
