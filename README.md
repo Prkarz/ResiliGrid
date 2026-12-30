@@ -74,9 +74,9 @@ windows and 95% of fault hours on the essential tier) remain design targets.
 - **Exact solver:** backward/forward sweep, the standard exact AC solution for a radial feeder.
 - **Fast check:** linearised DistFlow, one matrix product for a whole batch of
   scenarios. Anything it flags as close to a limit is re-checked with the exact solver.
-- On 2,000 random evenings the fast check is roughly 200 times faster per
-  scenario (measured on a laptop, in Python), with a largest voltage error of
-  about 0.003 p.u. and no violation missed.
+- On 2,000 random evenings the fast check is about 30 times faster per
+  scenario (measured on a laptop, in Python; the speed varies by computer), with
+  a largest voltage error of about 0.003 p.u. and no violation missed.
 - With default settings, the 250 kW evening peak loads the transformer to 105%.
   Load shifting brings it to 93%. The essential tier on the battery stays well
   inside the voltage band and battery rating; serving the full load from the

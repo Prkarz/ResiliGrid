@@ -1,0 +1,2 @@
+scenarios,exact_ms_per_scenario,fast_ms_per_scenario,speedup,max_voltage_error_pu,mean_voltage_error_pu,scenarios_with_violation,flagged_for_exact_recheck,violations_missed_by_screen,hybrid_speedup
+2000,0.09439074993133545,0.0033964499598369002,27.79100267853443,0.003460728514083411,0.00021048274484810595,115,250,0,6.445320395140784

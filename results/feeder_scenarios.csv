@@ -1,0 +1,5 @@
+Scenario,Load (kW),Lowest voltage (p.u.),Voltage in 0.95-1.05?,Loading,Feeder losses (kW),Within limits?
+"Evening peak, grid supplies everything",250.0,0.971,yes,105% of transformer 250 kVA,5.35,NO
+Evening peak after load shifting,220.0,0.975,yes,93% of transformer 250 kVA,4.12,yes
+Cut: battery serves the essential tier only,60.0,0.993,yes,60% of battery 100 kW,0.3,yes
+Cut: battery tries to serve everything (not done),250.0,0.971,yes,250% of battery 100 kW,5.35,NO
